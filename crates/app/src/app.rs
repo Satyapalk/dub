@@ -275,9 +275,9 @@ impl AiDubApp {
     fn render_top_bar(&mut self, cx: &mut Context<Self>) -> Div {
         let nav = [
             ("Browse", "nav-browse", Screen::Dashboard),
-            ("Setup", "nav-setup", Screen::Setup),
             ("Series", "nav-series", Screen::Series),
             ("Run", "nav-run", Screen::Run),
+            ("Setup", "nav-setup", Screen::Setup),
             ("Settings", "nav-settings", Screen::Settings),
         ];
         let active = self.screen;
