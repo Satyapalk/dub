@@ -271,7 +271,7 @@ impl AiDubApp {
                                                         let paths = ai_dub_core::paths::SeriesPaths::new(&s_id);
                                                         if let Some(ref bundle) = bundle_clone {
                                                             if let Some(ep_meta) = bundle.episodes.iter().find(|e| e.number == ep_num) {
-                                                                let tools = ai_dub_core::tools::Tools::default();
+                                                                let tools = ai_dub_downloader::helper::Tools::detect();
                                                                 let _ = ai_dub_downloader::download_episode(&cfg, &paths, ep_meta, &tools, |_p, _m| {}).await;
                                                             }
                                                         }
