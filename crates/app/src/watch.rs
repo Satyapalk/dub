@@ -67,23 +67,7 @@ impl AiDubApp {
             None
         };
 
-        let effective_play_path = if out_mp4_path.exists() {
-            out_mp4_path.to_string_lossy().to_string()
-        } else if abs_out_mp4.exists() {
-            abs_out_mp4.to_string_lossy().to_string()
-        } else if let Some(ref p) = fallback_mp4 {
-            p.to_string_lossy().to_string()
-        } else if source_video_path.exists() {
-            source_video_path.to_string_lossy().to_string()
-        } else if abs_src_video.exists() {
-            abs_src_video.to_string_lossy().to_string()
-        } else if let Some(ref p) = fallback_lib_mp4 {
-            p.to_string_lossy().to_string()
-        } else {
-            // Instead of failing with a missing episode path, fallback to creating the dir and pointing to a sample or dummy file or parent folder
-            let _ = std::fs::create_dir_all(std::env::current_dir().unwrap_or_else(|_| PathBuf::from(".")).join("out").join(&sid));
-            abs_out_mp4.to_string_lossy().to_string()
-        };
+        let effective_play_path = PathBuf::from("out").join(&sid).join(format!("ep{:03}_dubbed.mp4", current_ep)).to_string_lossy().to_string();
 
         let mut right_sidebar = div()
             .w(px(320.))
@@ -248,31 +232,20 @@ impl AiDubApp {
                                 btn_primary("watch-play-now")
                                     .on_click(cx.listener(move |_, _: &ClickEvent, _w, _cx| {
                                         let pp = pp1.clone();
-                                        if std::path::Path::new(&pp).exists() {
-                                            #[cfg(target_os = "windows")]
-                                            {
-                                                let _ = std::process::Command::new("cmd")
-                                                    .args(["/c", "start", "", &pp])
-                                                    .spawn();
-                                            }
-                                            #[cfg(not(target_os = "windows"))]
-                                            {
-                                                let _ = std::process::Command::new("ffplay")
-                                                    .args([&pp])
-                                                    .spawn();
-                                            }
-                                        } else {
-                                            // Open series tab or folder if file not yet generated
-                                            #[cfg(target_os = "windows")]
-                                            {
-                                                let parent_dir = std::path::Path::new(&pp).parent().map(|p| p.to_string_lossy().to_string()).unwrap_or_else(|| "out".into());
-                                                let _ = std::process::Command::new("cmd")
-                                                    .args(["/c", "start", "", &parent_dir])
-                                                    .spawn();
-                                            }
+                                        #[cfg(target_os = "windows")]
+                                        {
+                                            let _ = std::process::Command::new("cmd")
+                                                .args(["/c", "start", "", &pp])
+                                                .spawn();
+                                        }
+                                        #[cfg(not(target_os = "windows"))]
+                                        {
+                                            let _ = std::process::Command::new("ffplay")
+                                                .args([&pp])
+                                                .spawn();
                                         }
                                     }))
-                                    .child(if file_exists { "▶ Play Video" } else { "📁 Open Output Folder" }),
+                                    .child("▶ Play Episode"),
                             )
                             .child(
                                 btn_small_secondary("watch-fullscreen-player")
