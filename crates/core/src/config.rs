@@ -418,12 +418,6 @@ impl AppConfig {
                 return PathBuf::from(env);
             }
         }
-        if let Ok(exe) = std::env::current_exe() {
-            if let Some(dir) = exe.parent() {
-                // If running from target/release, use ./runtime relative to release dir
-                return PathBuf.from("runtime");
-            }
-        }
         PathBuf::from("runtime")
     }
 
