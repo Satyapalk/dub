@@ -3,7 +3,7 @@
 
 use gpui::prelude::*;
 use gpui::{
-    div, px, relative, rgb, Div, FontWeight, Hsla, SharedString, Stateful,
+    div, px, relative, rgb, rgba, Div, FontWeight, Hsla, SharedString, Stateful,
 };
 
 // --- palette ---------------------------------------------------------------------------
@@ -56,18 +56,18 @@ fn btn_base(id: &'static str) -> Stateful<Div> {
 /// Cyan primary call-to-action (one per screen: "Start dubbing", "Save", "Install").
 pub fn btn_primary(id: &'static str) -> Stateful<Div> {
     btn_base(id)
-        .bg(rgb(PRIMARY))
-        .border_color(rgb(PRIMARY))
+        .bg(rgba(0xE50914DD))
+        .border_color(rgba(0xFFFFFF44))
         .text_color(rgb(WHITE))
-        .hover(|s| s.bg(rgb(PRIMARY_HOVER)).border_color(rgb(PRIMARY_HOVER)))
+        .hover(|s| s.bg(rgb(PRIMARY_HOVER)).border_color(rgba(0xFFFFFF88)))
 }
 
 pub fn btn_secondary(id: &'static str) -> Stateful<Div> {
     btn_base(id)
-        .bg(rgb(SURFACE))
-        .border_color(rgb(BORDER))
+        .bg(rgba(0x26262688))
+        .border_color(rgba(0xFFFFFF22))
         .text_color(rgb(BODY))
-        .hover(|s| s.bg(rgb(SURFACE_2)).border_color(rgb(0x475569)))
+        .hover(|s| s.bg(rgba(0x333333AA)).border_color(rgba(0xFFFFFF44)))
 }
 
 pub fn btn_ghost(id: &'static str) -> Stateful<Div> {
@@ -98,14 +98,14 @@ pub fn btn_small_secondary(id: &'static str) -> Stateful<Div> {
         .px_2()
         .rounded_md()
         .border_1()
-        .border_color(rgb(BORDER))
-        .bg(rgb(SURFACE))
+        .border_color(rgba(0xFFFFFF22))
+        .bg(rgba(0x26262688))
         .text_color(rgb(BODY))
         .text_size(px(12.))
         .font_family("Inter")
         .font_weight(FontWeight::MEDIUM)
         .cursor_pointer()
-        .hover(|s| s.bg(rgb(SURFACE_2)))
+        .hover(|s| s.bg(rgba(0x333333AA)).border_color(rgba(0xFFFFFF44)))
 }
 
 pub fn btn_small_primary(id: &'static str) -> Stateful<Div> {
