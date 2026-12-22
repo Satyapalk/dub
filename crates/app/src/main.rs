@@ -34,13 +34,6 @@ fn load_fonts(cx: &mut App) {
 }
 
 fn main() {
-    let args: Vec<String> = std::env::args().collect();
-    let screen_arg = args
-        .iter()
-        .position(|a| a == "--screen")
-        .and_then(|i| args.get(i + 1))
-        .cloned();
-
     application().run(|cx: &mut App| {
         load_fonts(cx);
         let bounds = Bounds::centered(None, size(px(1360.), px(860.)), cx);
@@ -55,8 +48,14 @@ fn main() {
                 }),
                 ..Default::default()
             },
-            |app, cx| {
+            |_window, cx| {
                 let entity = cx.new(AiDubApp::new);
+                let args: Vec<String> = std::env::args().collect();
+                let screen_arg = args
+                    .iter()
+                    .position(|a| a == "--screen")
+                    .and_then(|i| args.get(i + 1))
+                    .cloned();
                 if let Some(name) = screen_arg.as_ref() {
                     let s = match name.to_ascii_lowercase().as_str() {
                         "dashboard" | "browse" => Screen::Dashboard,
