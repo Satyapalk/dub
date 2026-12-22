@@ -8,19 +8,19 @@ use gpui::{
 
 // --- palette ---------------------------------------------------------------------------
 
-pub const BG: u32 = 0x0F172A;
-pub const BG_DEEP: u32 = 0x0B1220;
-pub const SURFACE: u32 = 0x1E293B;
-pub const SURFACE_2: u32 = 0x293548;
-pub const BORDER: u32 = 0x334155;
-pub const PRIMARY: u32 = 0x06B6D4;
-pub const PRIMARY_HOVER: u32 = 0x22D3EE;
-pub const PRIMARY_DARK: u32 = 0x0E7490;
-pub const PRIMARY_BG: u32 = 0x083344;
-pub const MUTED: u32 = 0x94A3B8;
-pub const BODY: u32 = 0xE2E8F0;
-pub const WHITE: u32 = 0xF8FAFC;
-pub const INK: u32 = 0x07131F;
+pub const BG: u32 = 0x141414;
+pub const BG_DEEP: u32 = 0x0B0B0B;
+pub const SURFACE: u32 = 0x262626;
+pub const SURFACE_2: u32 = 0x333333;
+pub const BORDER: u32 = 0x404040;
+pub const PRIMARY: u32 = 0xE50914;
+pub const PRIMARY_HOVER: u32 = 0xF40612;
+pub const PRIMARY_DARK: u32 = 0xB20710;
+pub const PRIMARY_BG: u32 = 0x3D0B0D;
+pub const MUTED: u32 = 0xA3A3A3;
+pub const BODY: u32 = 0xE5E5E5;
+pub const WHITE: u32 = 0xFFFFFF;
+pub const INK: u32 = 0xFFFFFF;
 pub const ERROR: u32 = 0xEF4444;
 pub const ERROR_BG: u32 = 0x450A0A;
 pub const WARN: u32 = 0xF59E0B;
@@ -58,7 +58,7 @@ pub fn btn_primary(id: &'static str) -> Stateful<Div> {
     btn_base(id)
         .bg(rgb(PRIMARY))
         .border_color(rgb(PRIMARY))
-        .text_color(rgb(INK))
+        .text_color(rgb(WHITE))
         .hover(|s| s.bg(rgb(PRIMARY_HOVER)).border_color(rgb(PRIMARY_HOVER)))
 }
 
