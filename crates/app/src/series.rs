@@ -808,8 +808,15 @@ impl AiDubApp {
             let public = ep.public_access;
             let is_selected = public && selected.contains(&n);
             let ep_badge = statuses.get(&n).copied().unwrap_or(EpBadge::None);
-            let path = self.cover_path(&episode_cover_key(&sid, n));
+            let mut path = self.cover_path(&episode_cover_key(&sid, n));
+            if path.is_none() {
+                path = self.cover_path(&series_cover_key(&sid));
+            }
             let placeholder = format!("{n:02}");
+            let out_mp4_path = PathBuf::from("out").join(&sid).join(format!("ep{:03}_dubbed.mp4", n));
+            let has_dubbed = out_mp4_path.exists();
+            let play_path = out_mp4_path.to_string_lossy().to_string();
+
             let (card_bg, card_border) = if !public {
                 (0x131C2E, 0x2A3648)
             } else if is_selected {
@@ -826,6 +833,8 @@ impl AiDubApp {
                 .child(mono(format!("EP {n:03}"), 11.5, if public { BODY } else { MUTED }));
             if !public {
                 footer = footer.child(badge("LOCKED", WARN, WARN_BG));
+            } else if has_dubbed {
+                footer = footer.child(badge("PLAY", OK, OK_BG));
             } else if ep_badge == EpBadge::Done {
                 footer = footer.child(badge("DONE", OK, OK_BG));
             } else if ep_badge == EpBadge::Failed {
@@ -833,7 +842,8 @@ impl AiDubApp {
             } else {
                 footer = footer.child(checkbox_glyph(is_selected));
             }
-            let card_el = div()
+
+            let mut card_el = div()
                 .id(("ep-card", n as usize))
                 .w(px(166.))
                 .p(px(6.))
@@ -850,6 +860,26 @@ impl AiDubApp {
                 .on_click(cx.listener(move |this, _: &ClickEvent, _w, cx| this.toggle_episode(n, cx)))
                 .child(cover_tile(path, 152., 200., placeholder))
                 .child(div().px(px(2.)).pb(px(2.)).child(footer));
+
+            if has_dubbed {
+                let pp = play_path.clone();
+                card_el = card_el.child(
+                    div()
+                        .w_full()
+                        .flex()
+                        .justify_center()
+                        .child(
+                            btn_small_primary(("series-play-btn", n as usize))
+                                .on_click(cx.listener(move |_, _: &ClickEvent, _w, _cx| {
+                                    let _ = std::process::Command::new("cmd")
+                                        .args(["/c", "start", "", &pp])
+                                        .spawn();
+                                }))
+                                .child("▶ Play Episode"),
+                        ),
+                );
+            }
+
             grid = grid.child(card_el);
         }
         left = left.child(grid);
