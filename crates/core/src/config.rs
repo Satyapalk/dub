@@ -7,21 +7,8 @@ use crate::util;
 /// Languages offered in the UI. `km` (Khmer) is the canonical example of a language that
 /// uses edge-tts with a fixed voice per speaker instead of VoxCPM2 cloning.
 pub const KNOWN_LANGUAGES: &[(&str, &str)] = &[
+    ("km", "ខ្មែរ (Khmer)"),
     ("en", "English"),
-    ("zh", "中文"),
-    ("ja", "日本語"),
-    ("ko", "한국어"),
-    ("es", "Español"),
-    ("fr", "Français"),
-    ("de", "Deutsch"),
-    ("pt", "Português"),
-    ("ru", "Русский"),
-    ("ar", "العربية"),
-    ("hi", "हिन्दी"),
-    ("vi", "Tiếng Việt"),
-    ("th", "ไทย"),
-    ("id", "Bahasa Indonesia"),
-    ("km", "ខ្មែរ"),
 ];
 
 pub fn language_label(code: &str) -> &'static str {
