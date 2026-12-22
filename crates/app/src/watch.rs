@@ -217,16 +217,10 @@ impl AiDubApp {
                                         {
                                             use std::os::windows::process::CommandExt;
                                             const CREATE_NO_WINDOW: u32 = 0x08000000;
-                                            let _ = std::process::Command::new("ffplay")
-                                                .args(["-window_title", &format!("ai-dub Episode {n_c}"), &pp])
+                                            let _ = std::process::Command::new("cmd")
+                                                .args(["/c", "start", "", &pp])
                                                 .creation_flags(CREATE_NO_WINDOW)
-                                                .spawn()
-                                                .or_else(|_| {
-                                                    std::process::Command::new("mpv")
-                                                        .args([&pp])
-                                                        .creation_flags(CREATE_NO_WINDOW)
-                                                        .spawn()
-                                                });
+                                                .spawn();
                                         }
                                         #[cfg(not(target_os = "windows"))]
                                         {
@@ -250,16 +244,10 @@ impl AiDubApp {
                                         {
                                             use std::os::windows::process::CommandExt;
                                             const CREATE_NO_WINDOW: u32 = 0x08000000;
-                                            let _ = std::process::Command::new("ffplay")
-                                                .args(["-fs", &pp])
+                                            let _ = std::process::Command::new("cmd")
+                                                .args(["/c", "start", "", &pp])
                                                 .creation_flags(CREATE_NO_WINDOW)
-                                                .spawn()
-                                                .or_else(|_| {
-                                                    std::process::Command::new("mpv")
-                                                        .args(["--fs", &pp])
-                                                        .creation_flags(CREATE_NO_WINDOW)
-                                                        .spawn()
-                                                });
+                                                .spawn();
                                         }
                                         #[cfg(not(target_os = "windows"))]
                                         {
