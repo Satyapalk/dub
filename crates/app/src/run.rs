@@ -1269,15 +1269,32 @@ impl AiDubApp {
             }
             head = head.child(div().flex_1());
             if let Some(mp4) = &ep.out_mp4 {
+                let mp4_path = mp4.clone();
                 head = head.child(
                     div()
-                        .max_w(px(420.))
-                        .font_family("JetBrains Mono")
-                        .text_size(px(10.))
-                        .text_color(rgb(0x86EFAC))
-                        .child(mp4.clone())
-                        .whitespace_nowrap()
-                        .overflow_hidden(),
+                        .flex()
+                        .flex_row()
+                        .items_center()
+                        .gap_2()
+                        .child(
+                            div()
+                                .max_w(px(320.))
+                                .font_family("JetBrains Mono")
+                                .text_size(px(10.))
+                                .text_color(rgb(0x86EFAC))
+                                .child(mp4_path.clone())
+                                .whitespace_nowrap()
+                                .overflow_hidden(),
+                        )
+                        .child(
+                            btn_small_primary("run-play-ep")
+                                .on_click(cx.listener(move |_, _: &ClickEvent, _w, _cx| {
+                                    let _ = std::process::Command::new("cmd")
+                                        .args(["/c", "start", "", &mp4_path])
+                                        .spawn();
+                                }))
+                                .child("▶ Play"),
+                        ),
                 );
             }
             card_el = card_el.child(head);
