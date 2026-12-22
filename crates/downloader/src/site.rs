@@ -134,8 +134,35 @@ pub fn parse_browse_item(v: &Value) -> BrowseItem {
 }
 
 pub fn browser_http_client() -> reqwest::Client {
+    let mut headers = reqwest::header::HeaderMap::new();
+    // Load cookies from C:\ai-dub\runtime\cookies.txt if present
+    if let Ok(cookie_content) = std::fs::read_to_string("C:\\ai-dub\\runtime\\cookies.txt") {
+        let mut cookie_str = String::new();
+        for line in cookie_content.lines() {
+            let line = line.trim();
+            if line.is_empty() || line.starts_with('#') {
+                continue;
+            }
+            let parts: Vec<&str> = line.split('\t').collect();
+            if parts.len() >= 7 {
+                let name = parts[5];
+                let val = parts[6];
+                if !cookie_str.is_empty() {
+                    cookie_str.push_str("; ");
+                }
+                cookie_str.push_str(&format!("{}={}", name, val));
+            }
+        }
+        if !cookie_str.is_empty() {
+            if let Ok(val) = reqwest::header::HeaderValue::from_str(&cookie_str) {
+                headers.insert(reqwest::header::COOKIE, val);
+            }
+        }
+    }
+
     reqwest::Client::builder()
         .user_agent(WEB_UA)
+        .default_headers(headers)
         .connect_timeout(std::time::Duration::from_secs(20))
         .timeout(std::time::Duration::from_secs(40))
         .build()
