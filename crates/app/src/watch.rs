@@ -47,6 +47,22 @@ impl AiDubApp {
         let has_dubbed = out_mp4_path.exists();
         let play_path = out_mp4_path.to_string_lossy().to_string();
 
+        let source_video_path = AppConfig::home().join("library").join(&sid).join(format!("ep{:03}.mp4", current_ep));
+        let has_source = source_video_path.exists();
+        let effective_play_path = if has_dubbed { play_path } else if has_source { source_video_path.to_string_lossy().to_string() } else { play_path };
+        let can_play = has_dubbed || has_source;
+
+        let source_video_path = AppConfig::home().join("library").join(&sid).join(format!("ep{:03}.mp4", current_ep));
+        let has_source = source_video_path.exists();
+        let effective_play_path = if has_dubbed { play_path } else if has_source { source_video_path.to_string_lossy().to_string() } else { play_path };
+        let can_play = has_dubbed || has_source;
+
+        // Also check if source downloaded video exists as fallback
+        let source_video_path = AppConfig::home().join("library").join(&sid).join(format!("ep{:03}.mp4", current_ep));
+        let has_source = source_video_path.exists();
+        let effective_play_path = if has_dubbed { play_path } else if has_source { source_video_path.to_string_lossy().to_string() } else { play_path };
+        let can_play = has_dubbed || has_source;
+
         let mut right_sidebar = div()
             .w(px(320.))
             .h_full()
@@ -95,7 +111,8 @@ impl AiDubApp {
             let n = ep.number;
             let is_active = n == current_ep;
             let ep_out = PathBuf::from("out").join(&sid).join(format!("ep{:03}_dubbed.mp4", n));
-            let ep_ready = ep_out.exists();
+            let ep_src = AppConfig::home().join("library").join(&sid).join(format!("ep{:03}.mp4", n));
+            let ep_ready = ep_out.exists() || ep_src.exists();
 
             let (bg_c, border_c, text_c) = if is_active {
                 (0x1E293B, PRIMARY, 0xA5F3FC)
@@ -167,116 +184,102 @@ impl AiDubApp {
             .p_6()
             .gap_4();
 
-        if has_dubbed {
-            let pp = play_path.clone();
-            let n_c = current_ep;
-            left_main = left_main
-                .child(
-                    div()
-                        .font_family("Inter")
-                        .font_weight(FontWeight::BOLD)
-                        .text_size(px(18.))
-                        .text_color(rgb(WHITE))
-                        .child(format!("{} — Episode {:03}", series_title, current_ep)),
-                )
-                .child(
-                    div()
-                        .w(px(640.))
-                        .h(px(360.))
-                        .rounded_xl()
-                        .bg(rgb(BG_DEEP))
-                        .border_1()
-                        .border_color(rgb(BORDER))
-                        .flex()
-                        .flex_col()
-                        .items_center()
-                        .justify_center()
-                        .gap_3()
-                        .child(
-                            div()
-                                .font_family("Inter")
-                                .text_size(px(14.))
-                                .text_color(rgb(0xA5F3FC))
-                                .child("Dubbed video file is ready."),
-                        )
-                        .child(
-                            btn_primary("watch-play-now")
-                                .on_click(cx.listener(move |_, _: &ClickEvent, _w, _cx| {
-                                    #[cfg(target_os = "windows")]
-                                    {
-                                        use std::os::windows::process::CommandExt;
-                                        const CREATE_NO_WINDOW: u32 = 0x08000000;
-                                        let _ = std::process::Command::new("ffplay")
-                                            .args(["-window_title", &format!("ai-dub Episode {n_c}"), &pp])
-                                            .creation_flags(CREATE_NO_WINDOW)
-                                            .spawn()
-                                            .or_else(|_| {
-                                                std::process::Command::new("mpv")
-                                                    .args([&pp])
-                                                    .creation_flags(CREATE_NO_WINDOW)
-                                                    .spawn()
-                                            });
-                                    }
-                                    #[cfg(not(target_os = "windows"))]
-                                    {
-                                        let _ = std::process::Command::new("ffplay")
-                                            .args(["-window_title", &format!("ai-dub Episode {n_c}"), &pp])
-                                            .spawn()
-                                            .or_else(|_| {
-                                                std::process::Command::new("mpv")
-                                                    .args([&pp])
-                                                    .spawn()
-                                            });
-                                    }
-                                }))
-                                .child("▶ Play Episode Player"),
-                        ),
-                );
-        } else {
-            left_main = left_main
-                .child(
-                    div()
-                        .font_family("Inter")
-                        .font_weight(FontWeight::BOLD)
-                        .text_size(px(18.))
-                        .text_color(rgb(WHITE))
-                        .child(format!("{} — Episode {:03}", series_title, current_ep)),
-                )
-                .child(
-                    div()
-                        .w(px(500.))
-                        .p_6()
-                        .rounded_xl()
-                        .bg(rgb(BG_DEEP))
-                        .border_1()
-                        .border_color(rgb(BORDER))
-                        .flex()
-                        .flex_col()
-                        .items_center()
-                        .gap_3()
-                        .child(
-                            div()
-                                .font_family("Inter")
-                                .text_size(px(13.))
-                                .text_color(rgb(WARN))
-                                .child("Dubbed MP4 not generated for this episode yet."),
-                        )
-                        .child(
-                            div()
-                                .font_family("Inter")
-                                .text_size(px(12.))
-                                .text_color(rgb(MUTED))
-                                .child("Run the dubbing pipeline from the Series screen to produce the dubbed video."),
-                        )
-                        .child(
-                            btn_small_primary("watch-goto-series")
-                                .on_click(cx.listener(|this, _: &ClickEvent, _w, cx| {
-                                    this.go(Screen::Series, cx);
-                                }))
-                                .child("Back to Series & Start"),
-                        ),
-                );
-        }
+        let pp = play_path.clone();
+        let n_c = current_ep;
+        left_main = left_main
+            .child(
+                div()
+                    .font_family("Inter")
+                    .font_weight(FontWeight::BOLD)
+                    .text_size(px(18.))
+                    .text_color(rgb(WHITE))
+                    .child(format!("{} — Episode {:03}", series_title, current_ep)),
+            )
+            .child(
+                div()
+                    .size_full()
+                    .rounded_xl()
+                    .bg(rgb(0x000000))
+                    .border_1()
+                    .border_color(rgb(BORDER))
+                    .flex()
+                    .flex_col()
+                    .items_center()
+                    .justify_center()
+                    .gap_4()
+                    .child(
+                        div()
+                            .font_family("Inter")
+                            .text_size(px(14.))
+                            .text_color(rgb(0xA5F3FC))
+                            .child(if has_dubbed { "▶ Dubbed Video Ready" } else { "⚠️ Episode Dubbing / Download Pending" }),
+                    )
+                    .child(
+                        div()
+                            .flex()
+                            .flex_row()
+                            .gap_3()
+                            .child(
+                                btn_primary("watch-play-now")
+                                    .on_click(cx.listener(move |_, _: &ClickEvent, _w, _cx| {
+                                        #[cfg(target_os = "windows")]
+                                        {
+                                            use std::os::windows::process::CommandExt;
+                                            const CREATE_NO_WINDOW: u32 = 0x08000000;
+                                            let _ = std::process::Command::new("ffplay")
+                                                .args(["-window_title", &format!("ai-dub Episode {n_c}"), &pp])
+                                                .creation_flags(CREATE_NO_WINDOW)
+                                                .spawn()
+                                                .or_else(|_| {
+                                                    std::process::Command::new("mpv")
+                                                        .args([&pp])
+                                                        .creation_flags(CREATE_NO_WINDOW)
+                                                        .spawn()
+                                                });
+                                        }
+                                        #[cfg(not(target_os = "windows"))]
+                                        {
+                                            let _ = std::process::Command::new("ffplay")
+                                                .args(["-window_title", &format!("ai-dub Episode {n_c}"), &pp])
+                                                .spawn()
+                                                .or_else(|_| {
+                                                    std::process::Command::new("mpv")
+                                                        .args([&pp])
+                                                        .spawn()
+                                                });
+                                        }
+                                    }))
+                                    .child("▶ Play Window"),
+                            )
+                            .child(
+                                btn_small_secondary("watch-fullscreen-player")
+                                    .on_click(cx.listener(move |_, _: &ClickEvent, _w, _cx| {
+                                        #[cfg(target_os = "windows")]
+                                        {
+                                            use std::os::windows::process::CommandExt;
+                                            const CREATE_NO_WINDOW: u32 = 0x08000000;
+                                            let _ = std::process::Command::new("ffplay")
+                                                .args(["-fs", &pp])
+                                                .creation_flags(CREATE_NO_WINDOW)
+                                                .spawn()
+                                                .or_else(|_| {
+                                                    std::process::Command::new("mpv")
+                                                        .args(["--fs", &pp])
+                                                        .creation_flags(CREATE_NO_WINDOW)
+                                                        .spawn()
+                                                });
+                                        }
+                                        #[cfg(not(target_os = "windows"))]
+                                        {
+                                            let _ = std::process::Command::new("ffplay")
+                                                .args(["-fs", &pp])
+                                                .spawn();
+                                        }
+                                    }))
+                                    .child("⛶ Fullscreen"),
+                            ),
+                    ),
+            );
 
         div()
             .size_full()
