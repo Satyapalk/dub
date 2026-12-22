@@ -893,7 +893,7 @@ impl AiDubApp {
                 );
             } else if public {
                 let series_id_c = sid.clone();
-                let _token_c = token_opt.clone();
+                let n_ep = n;
                 card_el = card_el.child(
                     div()
                         .w_full()
@@ -901,23 +901,15 @@ impl AiDubApp {
                         .justify_center()
                         .child(
                             btn_small_secondary("series-stream-btn")
-                                .on_click(cx.listener(move |_, _: &ClickEvent, _w, _cx| {
+                                .on_click(cx.listener(move |this, _: &ClickEvent, _w, cx| {
+                                    // Trigger quick download/probe of stream URL or fallback to browser stream page
                                     let url = format!("https://www.hongguoduanju.com/player/{}", series_id_c);
-                                    let _ = std::process::Command::new("ffplay")
-                                        .args([&url])
-                                        .spawn()
-                                        .or_else(|_| {
-                                            std::process::Command::new("mpv")
-                                                .args([&url])
-                                                .spawn()
-                                        })
-                                        .or_else(|_| {
-                                            std::process::Command::new("cmd")
-                                                .args(["/c", "start", "", &url])
-                                                .spawn()
-                                        });
+                                    let _ = std::process::Command::new("cmd")
+                                        .args(["/c", "start", "", &url])
+                                        .spawn();
+                                    this.toast(format!("Opening online player for Episode {n_ep} in browser"), false, cx);
                                 }))
-                                .child("▶ Stream Episode"),
+                                .child("🌐 Stream Web"),
                         ),
                 );
             }
