@@ -21,6 +21,7 @@ use crate::run::RunState;
 use crate::series::SeriesState;
 use crate::settings::SettingsState;
 use crate::setup::SetupState;
+use crate::watch::WatchState;
 use crate::theme::*;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -30,6 +31,7 @@ pub enum Screen {
     Series,
     Run,
     Settings,
+    Watch,
 }
 
 #[derive(Clone, Debug)]
@@ -57,6 +59,7 @@ pub struct AiDubApp {
     pub series: SeriesState,
     pub run: RunState,
     pub settings: SettingsState,
+    pub watch: WatchState,
     pub toast: Option<Toast>,
     pub toast_seq: u64,
     pub _subs: Vec<gpui::Subscription>,
@@ -94,6 +97,7 @@ impl AiDubApp {
         let series = SeriesState::new(&cfg);
         let run = RunState::default();
         let settings = SettingsState::new(&cfg, cx);
+        let watch = WatchState::default();
 
         let start = if ai_dub_pipeline::doctor::needs_setup(&cfg) {
             Screen::Dashboard
@@ -113,6 +117,7 @@ impl AiDubApp {
             series,
             run,
             settings,
+            watch,
             toast: None,
             toast_seq: 0,
             _subs: Vec::new(),
@@ -421,6 +426,7 @@ impl Render for AiDubApp {
             Screen::Series => self.render_series(_cx).into_any_element(),
             Screen::Run => self.render_run(_cx).into_any_element(),
             Screen::Settings => self.render_settings(_cx).into_any_element(),
+            Screen::Watch => self.render_watch(_cx).into_any_element(),
         };
         let toast = self.render_toast(_cx);
         let mut root = div()

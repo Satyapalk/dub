@@ -762,6 +762,13 @@ impl AiDubApp {
                             cx.notify();
                         }))
                         .child("None"),
+                )
+                .child(
+                    btn_small_primary("series-watch-btn")
+                        .on_click(cx.listener(|this, _: &ClickEvent, _w, cx| {
+                            this.go(Screen::Watch, cx);
+                        }))
+                        .child("▶ Watch"),
                 ),
         );
 

@@ -6,6 +6,7 @@ mod series;
 mod settings;
 mod setup;
 mod theme;
+mod watch;
 
 use std::borrow::Cow;
 
