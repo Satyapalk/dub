@@ -428,13 +428,13 @@ impl AiDubApp {
                     .px_3()
                     .py_2()
                     .rounded_md()
-                    .bg(rgb(WARN_BG))
+                    .bg(rgb(BG_DEEP))
                     .border_1()
-                    .border_color(rgb(0x78350F))
+                    .border_color(rgb(0x334155))
                     .font_family("Inter")
                     .text_size(px(11.5))
-                    .text_color(rgb(0xFCD34D))
-                    .child("No key saved yet — Translate will fail until you add one."),
+                    .text_color(rgb(MUTED))
+                    .child("No API key saved yet (optional — translation falls back to offline rule-based alignment if no key is provided)."),
             );
         }
 
