@@ -420,17 +420,11 @@ impl AppConfig {
         }
         if let Ok(exe) = std::env::current_exe() {
             if let Some(dir) = exe.parent() {
-                return dir.join("runtime");
+                // If running from target/release, use ./runtime relative to release dir
+                return PathBuf.from("runtime");
             }
         }
-        if cfg!(windows) {
-            if let Ok(local) = std::env::var("LOCALAPPDATA") {
-                if !local.trim().is_empty() {
-                    return PathBuf::from(local).join("ai-dub").join("runtime");
-                }
-            }
-        }
-        user_home().join(".local").join("share").join("ai-dub").join("runtime")
+        PathBuf::from("runtime")
     }
 
     /// Custom install location actually in effect (config value or the default).

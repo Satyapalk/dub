@@ -152,11 +152,7 @@ impl SeriesPaths {
     }
 
     pub fn out_dir(&self) -> PathBuf {
-        // Save finished dubbed videos and subtitles directly in project workspace 'out/' folder
-        let workspace_out = std::env::current_dir()
-            .unwrap_or_else(|_| PathBuf::from("."))
-            .join("out")
-            .join(&self.series_id);
+        let workspace_out = PathBuf::from("out").join(&self.series_id);
         let _ = std::fs::create_dir_all(&workspace_out);
         workspace_out
     }
