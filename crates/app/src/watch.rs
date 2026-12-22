@@ -251,16 +251,15 @@ impl AiDubApp {
                                                     .spawn();
                                             }
                                         } else {
-                                            let s_id = sid_clone.clone();
-                                            let ep_n = current_ep_num;
-                                            std::thread::spawn(move || {
-                                                let rt = tokio::runtime::Runtime::new();
-                                                if let Ok(runtime) = rt {
-                                                    runtime.block_on(async {
-                                                        let _ = ai_dub_downloader::client::DownloaderClient::download_episode_mp4(&s_id, ep_n).await;
-                                                    });
-                                                }
-                                            });
+                                            // Open series tab or run download pipeline via series action or start script
+                                            #[cfg(target_os = \"windows\")]
+                                            {
+                                                let p_dir = p_obj.parent().map(|p| p.to_string_lossy().to_string()).unwrap_or_else(|| \"out\".into());
+                                                let _ = std::fs::create_dir_all(&p_dir);
+                                                let _ = std::process::Command::new(\"cmd\")
+                                                    .args([\"/c\", \"start\", \"\", &p_dir])
+                                                    .spawn();
+                                            }
                                         }
                                     }))
                                     .child(if file_exists_clone { "▶ Play Episode" } else { "⬇ Download Episode" }),
