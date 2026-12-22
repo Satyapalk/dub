@@ -2,6 +2,7 @@
 //! (target language, TTS engine, stages, step gates) and the Start dubbing action.
 
 use std::collections::{BTreeSet, HashMap};
+use std::path::PathBuf;
 
 use gpui::prelude::*;
 use gpui::{
@@ -816,6 +817,7 @@ impl AiDubApp {
             let out_mp4_path = PathBuf::from("out").join(&sid).join(format!("ep{:03}_dubbed.mp4", n));
             let has_dubbed = out_mp4_path.exists();
             let play_path = out_mp4_path.to_string_lossy().to_string();
+            let token_opt = ep.token.clone().unwrap_or_else(|| format!("v1_ep{:03}", n));
 
             let (card_bg, card_border) = if !public {
                 (0x131C2E, 0x2A3648)
@@ -869,13 +871,33 @@ impl AiDubApp {
                         .flex()
                         .justify_center()
                         .child(
-                            btn_small_primary(("series-play-btn", n as usize))
+                            btn_small_primary("series-play-btn")
                                 .on_click(cx.listener(move |_, _: &ClickEvent, _w, _cx| {
                                     let _ = std::process::Command::new("cmd")
                                         .args(["/c", "start", "", &pp])
                                         .spawn();
                                 }))
-                                .child("▶ Play Episode"),
+                                .child("▶ Play Dubbed"),
+                        ),
+                );
+            } else if public {
+                let series_id_c = sid.clone();
+                let token_c = token_opt.clone();
+                card_el = card_el.child(
+                    div()
+                        .w_full()
+                        .flex()
+                        .justify_center()
+                        .child(
+                            btn_small_secondary("series-stream-btn")
+                                .on_click(cx.listener(move |_, _: &ClickEvent, _w, _cx| {
+                                    // Open hongguoduanju.com player page or fallback stream directly in browser/player
+                                    let url = format!("https://www.hongguoduanju.com/player/{}", series_id_c);
+                                    let _ = std::process::Command::new("cmd")
+                                        .args(["/c", "start", "", &url])
+                                        .spawn();
+                                }))
+                                .child("🌐 Stream Web"),
                         ),
                 );
             }
