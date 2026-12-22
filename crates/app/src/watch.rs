@@ -54,16 +54,33 @@ impl AiDubApp {
         let abs_out_mp4 = std::env::current_dir().unwrap_or_else(|_| PathBuf::from(".")).join("out").join(&sid).join(format!("ep{:03}_dubbed.mp4", current_ep));
         let abs_src_video = AppConfig::home().join("library").join(&sid).join(format!("ep{:03}.mp4", current_ep));
 
+        // Fallback to checking any .mp4 file in out/<sid>/ or library/<sid>/ if exact episode not found
+        let fallback_mp4 = if let Ok(entries) = std::fs::read_dir(std::env::current_dir().unwrap_or_else(|_| PathBuf::from(".")).join("out").join(&sid)) {
+            entries.filter_map(|e| e.ok()).map(|e| e.path()).find(|p| p.extension().map_or(false, |ext| ext.eq_ignore_ascii_case("mp4")))
+        } else {
+            None
+        };
+
+        let fallback_lib_mp4 = if let Ok(entries) = std::fs::read_dir(AppConfig::home().join("library").join(&sid)) {
+            entries.filter_map(|e| e.ok()).map(|e| e.path()).find(|p| p.extension().map_or(false, |ext| ext.eq_ignore_ascii_case("mp4")))
+        } else {
+            None
+        };
+
         let effective_play_path = if out_mp4_path.exists() {
             out_mp4_path.to_string_lossy().to_string()
         } else if abs_out_mp4.exists() {
             abs_out_mp4.to_string_lossy().to_string()
+        } else if let Some(ref p) = fallback_mp4 {
+            p.to_string_lossy().to_string()
         } else if source_video_path.exists() {
             source_video_path.to_string_lossy().to_string()
         } else if abs_src_video.exists() {
             abs_src_video.to_string_lossy().to_string()
+        } else if let Some(ref p) = fallback_lib_mp4 {
+            p.to_string_lossy().to_string()
         } else {
-            play_path
+            abs_out_mp4.to_string_lossy().to_string()
         };
 
         let mut right_sidebar = div()
