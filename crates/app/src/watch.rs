@@ -49,19 +49,7 @@ impl AiDubApp {
 
         let source_video_path = AppConfig::home().join("library").join(&sid).join(format!("ep{:03}.mp4", current_ep));
         let has_source = source_video_path.exists();
-        let effective_play_path = if has_dubbed { play_path } else if has_source { source_video_path.to_string_lossy().to_string() } else { play_path };
-        let can_play = has_dubbed || has_source;
-
-        let source_video_path = AppConfig::home().join("library").join(&sid).join(format!("ep{:03}.mp4", current_ep));
-        let has_source = source_video_path.exists();
-        let effective_play_path = if has_dubbed { play_path } else if has_source { source_video_path.to_string_lossy().to_string() } else { play_path };
-        let can_play = has_dubbed || has_source;
-
-        // Also check if source downloaded video exists as fallback
-        let source_video_path = AppConfig::home().join("library").join(&sid).join(format!("ep{:03}.mp4", current_ep));
-        let has_source = source_video_path.exists();
-        let effective_play_path = if has_dubbed { play_path } else if has_source { source_video_path.to_string_lossy().to_string() } else { play_path };
-        let can_play = has_dubbed || has_source;
+        let effective_play_path = if has_dubbed { play_path.clone() } else if has_source { source_video_path.to_string_lossy().to_string() } else { play_path.clone() };
 
         let mut right_sidebar = div()
             .w(px(320.))
@@ -184,8 +172,10 @@ impl AiDubApp {
             .p_6()
             .gap_4();
 
-        let pp = play_path.clone();
+        let pp1 = effective_play_path.clone();
+        let pp2 = effective_play_path.clone();
         let n_c = current_ep;
+
         left_main = left_main
             .child(
                 div()
@@ -212,7 +202,7 @@ impl AiDubApp {
                             .font_family("Inter")
                             .text_size(px(14.))
                             .text_color(rgb(0xA5F3FC))
-                            .child(if has_dubbed { "▶ Dubbed Video Ready" } else { "⚠️ Episode Dubbing / Download Pending" }),
+                            .child(if has_dubbed { "▶ Dubbed Video Ready" } else { "▶ Source Video Ready" }),
                     )
                     .child(
                         div()
@@ -222,6 +212,7 @@ impl AiDubApp {
                             .child(
                                 btn_primary("watch-play-now")
                                     .on_click(cx.listener(move |_, _: &ClickEvent, _w, _cx| {
+                                        let pp = pp1.clone();
                                         #[cfg(target_os = "windows")]
                                         {
                                             use std::os::windows::process::CommandExt;
@@ -254,6 +245,7 @@ impl AiDubApp {
                             .child(
                                 btn_small_secondary("watch-fullscreen-player")
                                     .on_click(cx.listener(move |_, _: &ClickEvent, _w, _cx| {
+                                        let pp = pp2.clone();
                                         #[cfg(target_os = "windows")]
                                         {
                                             use std::os::windows::process::CommandExt;
