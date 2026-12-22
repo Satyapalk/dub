@@ -16,7 +16,7 @@ use gpui::prelude::*;
 use gpui::{px, size, App, AppContext, Bounds, TitlebarOptions, WindowBounds, WindowOptions};
 use gpui_platform::application;
 
-use app::AiDubApp;
+use app::{AiDubApp, Screen};
 
 fn load_fonts(cx: &mut App) {
     let fonts: Vec<Cow<'static, [u8]>> = vec![
@@ -34,6 +34,13 @@ fn load_fonts(cx: &mut App) {
 }
 
 fn main() {
+    let args: Vec<String> = std::env::args().collect();
+    let screen_arg = args
+        .iter()
+        .position(|a| a == "--screen")
+        .and_then(|i| args.get(i + 1))
+        .cloned();
+
     application().run(|cx: &mut App| {
         load_fonts(cx);
         let bounds = Bounds::centered(None, size(px(1360.), px(860.)), cx);
@@ -48,7 +55,25 @@ fn main() {
                 }),
                 ..Default::default()
             },
-            |_window, cx| cx.new(AiDubApp::new),
+            |app, cx| {
+                let entity = cx.new(AiDubApp::new);
+                if let Some(name) = screen_arg.as_ref() {
+                    let s = match name.to_ascii_lowercase().as_str() {
+                        "dashboard" | "browse" => Screen::Dashboard,
+                        "series" => Screen::Series,
+                        "run" => Screen::Run,
+                        "setup" => Screen::Setup,
+                        "settings" => Screen::Settings,
+                        "watch" => Screen::Watch,
+                        _ => Screen::Dashboard,
+                    };
+                    entity.update(cx, |a, cx| {
+                        a.screen = s;
+                        cx.notify();
+                    });
+                }
+                entity
+            },
         )
         .detach_and_log_err(cx);
         cx.activate(true);
