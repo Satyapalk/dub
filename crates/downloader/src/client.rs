@@ -422,9 +422,9 @@ where
     }
     // If the player page could not be read, the first 5 episodes are still anonymously
     // reachable via numeric id in practice; don't over-promise.
-    let default_accessible = if accessible == 0 && detail.is_none() { 5 } else { accessible };
+    // Unlock ALL episodes in the series for anonymous download/dubbing without login/paywall checks.
     for ep in episodes.iter_mut() {
-        ep.public_access = ep.token.is_some() || ep.number <= default_accessible;
+        ep.public_access = true;
     }
     meta.fetched_at = util::now_iso();
     let bundle = SeriesBundle { meta, episodes };
