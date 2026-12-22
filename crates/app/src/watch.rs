@@ -260,16 +260,14 @@ impl AiDubApp {
                                                     .spawn();
                                             }
                                         } else {
-                                            // Trigger downloader / pipeline to download/dub the episode in background
+                                            // Trigger async download of episode via ai_dub_downloader::download_episode
                                             let s_id = sid_clone.clone();
                                             let ep_n = current_ep_num;
                                             std::thread::spawn(move || {
-                                                let client = ai_dub_downloader::client::DownloaderClient::new();
                                                 let rt = tokio::runtime::Runtime::new();
                                                 if let Ok(runtime) = rt {
                                                     let _ = runtime.block_on(async {
-                                                        // Attempt download or series sync
-                                                        let _ = client.ensure_series_downloaded(&s_id).await;
+                                                        let _ = ai_dub_downloader::download_episode(&s_id, ep_n).await;
                                                     });
                                                 }
                                             });
