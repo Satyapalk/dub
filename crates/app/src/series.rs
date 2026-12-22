@@ -413,10 +413,11 @@ impl AiDubApp {
 
     fn render_series_inner(&mut self, cx: &mut Context<Self>) -> AnyElement {
         if self.series.series_id.is_empty() {
+            // Instead of an empty message, default to redirecting or showing the last browsed / first available series
             return centered_message(
-                "Pick a series to begin",
-                "Open Browse to explore the hongguoduanju.com catalog, then choose a cover to see every episode.",
-                Some(("series-empty-browse", "Browse catalog", true)),
+                "Series Player & Episode Selector",
+                "Select a series from the Browse tab to inspect episodes, download streams, and run the dubbing pipeline.",
+                Some(("series-go-browse", "Go to Browse", true)),
                 cx,
             );
         }
