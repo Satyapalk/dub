@@ -269,10 +269,9 @@ impl AiDubApp {
                                                     runtime.block_on(async {
                                                         let cfg = AppConfig::load();
                                                         let paths = ai_dub_core::paths::SeriesPaths::new(&s_id);
-                                                        // Ensure series bundle / metadata fetched if bundle is empty
                                                         let bundle = match bundle_clone {
                                                             Some(b) => b,
-                                                            None => match ai_dub_downloader::fetch_series_bundle(&cfg, &s_id).await {
+                                                            None => match ai_dub_downloader::fetch_series_bundle(&cfg, &s_id, &mut |_p, _m| {}).await {
                                                                 Ok(b) => b,
                                                                 Err(_) => return,
                                                             }
@@ -281,10 +280,13 @@ impl AiDubApp {
                                                             Some(m) => m.clone(),
                                                             None => ai_dub_core::model::EpisodeMeta {
                                                                 number: ep_num,
+                                                                id: format!("{ep_num}"),
                                                                 title: format!("Episode {ep_num:03}"),
-                                                                token: format!("v1_ep{ep_num:03}"),
-                                                                duration_secs: 0,
-                                                                locked: false,
+                                                                token: Some(format!("v1_ep{ep_num:03}")),
+                                                                playable: true,
+                                                                public_access: true,
+                                                                vertical: false,
+                                                                cover_url: "".into(),
                                                             },
                                                         };
                                                         let tools = ai_dub_audio::Tools::from_config(&cfg);
