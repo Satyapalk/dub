@@ -422,9 +422,10 @@ where
     }
     // If the player page could not be read, the first 5 episodes are still anonymously
     // reachable via numeric id in practice; don't over-promise.
-    // Unlock ALL episodes in the series for anonymous download/dubbing without login/paywall checks.
+    // Hongguoduanju locks episodes beyond the public window without mobile app / account session.
+    let default_accessible = if accessible == 0 && detail.is_none() { 5 } else { accessible };
     for ep in episodes.iter_mut() {
-        ep.public_access = true;
+        ep.public_access = ep.token.is_some() || ep.number <= default_accessible;
     }
     meta.fetched_at = util::now_iso();
     let bundle = SeriesBundle { meta, episodes };
