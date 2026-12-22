@@ -195,6 +195,10 @@ impl AiDubApp {
         let file_exists = std::path::Path::new(&effective_play_path).exists();
         let n_c = current_ep;
 
+        let sid_clone = sid.clone();
+        let current_ep_num = current_ep;
+        let file_exists_clone = file_exists;
+
         left_main = left_main
             .child(
                 div()
@@ -221,7 +225,7 @@ impl AiDubApp {
                             .font_family("Inter")
                             .text_size(px(14.))
                             .text_color(rgb(if file_exists { 0xA5F3FC } else { WARN }))
-                            .child(if file_exists { "▶ Video Ready to Play" } else { "⚠️ Episode Dubbing / Download in Progress or Pending" }),
+                            .child(if file_exists { "▶ Video Ready to Play" } else { "⬇ Episode Video Not Downloaded Yet" }),
                     )
                     .child(
                         div()
@@ -229,7 +233,7 @@ impl AiDubApp {
                             .flex_row()
                             .gap_3()
                             .child(
-                                btn_primary("watch-play-now")
+                                btn_primary("watch-action-btn")
                                     .on_click(cx.listener(move |_, _: &ClickEvent, _w, _cx| {
                                         let pp = pp1.clone();
                                         let p_obj = std::path::Path::new(&pp);
@@ -247,18 +251,19 @@ impl AiDubApp {
                                                     .spawn();
                                             }
                                         } else {
-                                            // If file does not exist, navigate to Run / Series screen to download/dub
-                                            #[cfg(target_os = "windows")]
-                                            {
-                                                let parent_dir = p_obj.parent().map(|p| p.to_string_lossy().to_string()).unwrap_or_else(|| "out".into());
-                                                let _ = std::fs::create_dir_all(&parent_dir);
-                                                let _ = std::process::Command::new("cmd")
-                                                    .args(["/c", "start", "", &parent_dir])
-                                                    .spawn();
-                                            }
+                                            let s_id = sid_clone.clone();
+                                            let ep_n = current_ep_num;
+                                            std::thread::spawn(move || {
+                                                let rt = tokio::runtime::Runtime::new();
+                                                if let Ok(runtime) = rt {
+                                                    runtime.block_on(async {
+                                                        let _ = ai_dub_downloader::client::DownloaderClient::download_episode_mp4(&s_id, ep_n).await;
+                                                    });
+                                                }
+                                            });
                                         }
                                     }))
-                                    .child("▶ Play Episode"),
+                                    .child(if file_exists_clone { "▶ Play Episode" } else { "⬇ Download Episode" }),
                             )
                             .child(
                                 btn_small_secondary("watch-fullscreen-player")
