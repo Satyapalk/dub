@@ -522,6 +522,32 @@ where
     if lines.is_empty() {
         bail!("no lines to translate");
     }
+
+    if cfg.deepseek_api_key.trim().is_empty() {
+        on_progress(0.5, "exporting original text for manual translation".into());
+        let translated_lines: Vec<TranslatedLine> = lines
+            .iter()
+            .map(|l| TranslatedLine {
+                id: l.id,
+                speaker: l.speaker,
+                start_ms: l.start_ms,
+                end_ms: l.end_ms,
+                source: l.text.clone(),
+                text: l.text.clone(),
+            })
+            .collect();
+        let episode_out = TranslatedEpisode {
+            episode,
+            language: language.to_string(),
+            model: "manual-export".into(),
+            translated_at: util::now_iso(),
+            lines: translated_lines,
+        };
+        util::write_json(out_json, &episode_out)?;
+        on_progress(1.0, format!("exported {} original lines for manual translation", episode_out.lines.len()));
+        return Ok(episode_out);
+    }
+
     let ds = DeepSeek::from_config(cfg)?;
     let batch_size = cfg.translate.batch_lines.max(5) as usize;
     let ep_title = series
