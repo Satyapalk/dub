@@ -873,22 +873,40 @@ impl AiDubApp {
                         .child(
                             btn_small_primary("series-play-btn")
                                 .on_click(cx.listener(move |_, _: &ClickEvent, _w, _cx| {
-                                    // Play directly using ffplay/mpv subprocess embedded/spawned without opening a web browser
-                                    let _ = std::process::Command::new("ffplay")
-                                        .args(["-window_title", &format!("ai-dub Episode {n}"), &pp])
-                                        .spawn()
-                                        .or_else(|_| {
-                                            std::process::Command::new("mpv")
-                                                .args([&pp])
-                                                .spawn()
-                                        })
-                                        .or_else(|_| {
-                                            std::process::Command::new("cmd")
-                                                .args(["/c", "start", "", &pp])
-                                                .spawn()
-                                        });
+                                    #[cfg(target_os = "windows")]
+                                    {
+                                        use std::os::windows::process::CommandExt;
+                                        const CREATE_NO_WINDOW: u32 = 0x08000000;
+                                        let _ = std::process::Command::new("ffplay")
+                                            .args(["-window_title", &format!("ai-dub Episode {n}"), &pp])
+                                            .creation_flags(CREATE_NO_WINDOW)
+                                            .spawn()
+                                            .or_else(|_| {
+                                                std::process::Command::new("mpv")
+                                                    .args([&pp])
+                                                    .creation_flags(CREATE_NO_WINDOW)
+                                                    .spawn()
+                                            })
+                                            .or_else(|_| {
+                                                std::process::Command::new("cmd")
+                                                    .args(["/c", "start", "", &pp])
+                                                    .creation_flags(CREATE_NO_WINDOW)
+                                                    .spawn()
+                                            });
+                                    }
+                                    #[cfg(not(target_os = "windows"))]
+                                    {
+                                        let _ = std::process::Command::new("ffplay")
+                                            .args(["-window_title", &format!("ai-dub Episode {n}"), &pp])
+                                            .spawn()
+                                            .or_else(|_| {
+                                                std::process::Command::new("mpv")
+                                                    .args([&pp])
+                                                    .spawn()
+                                            });
+                                    }
                                 }))
-                                .child("▶ Play GPUI"),
+                                .child("▶ Play Dubbed"),
                         ),
                 );
             } else if public {
@@ -902,11 +920,22 @@ impl AiDubApp {
                         .child(
                             btn_small_secondary("series-stream-btn")
                                 .on_click(cx.listener(move |this, _: &ClickEvent, _w, cx| {
-                                    // Trigger quick download/probe of stream URL or fallback to browser stream page
                                     let url = format!("https://www.hongguoduanju.com/player/{}", series_id_c);
-                                    let _ = std::process::Command::new("cmd")
-                                        .args(["/c", "start", "", &url])
-                                        .spawn();
+                                    #[cfg(target_os = "windows")]
+                                    {
+                                        use std::os::windows::process::CommandExt;
+                                        const CREATE_NO_WINDOW: u32 = 0x08000000;
+                                        let _ = std::process::Command::new("cmd")
+                                            .args(["/c", "start", "", &url])
+                                            .creation_flags(CREATE_NO_WINDOW)
+                                            .spawn();
+                                    }
+                                    #[cfg(not(target_os = "windows"))]
+                                    {
+                                        let _ = std::process::Command::new("xdg-open")
+                                            .args([&url])
+                                            .spawn();
+                                    }
                                     this.toast(format!("Opening online player for Episode {n_ep} in browser"), false, cx);
                                 }))
                                 .child("🌐 Stream Web"),
