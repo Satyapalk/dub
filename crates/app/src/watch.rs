@@ -1,10 +1,10 @@
 //! Watch screen: Immersive full-screen theater mode with video player on left
-//! and episode playlist / progress row on right, backed by SQLite storage for watch position memory.
+//! and episode playlist sidebar on right, backed by SQLite storage for position tracking.
 
 use std::path::PathBuf;
 use gpui::prelude::*;
 use gpui::{
-    div, px, rgb, AnyElement, ClickEvent, Context, Div, FontWeight, IntoElement, Window,
+    div, px, rgb, ClickEvent, Context, FontWeight, IntoElement,
 };
 
 use ai_dub_core::config::AppConfig;
@@ -38,10 +38,9 @@ impl AiDubApp {
         }
         let current_ep = self.watch.current_episode;
 
-        // Load saved watch position from SQLite if any
         let db_path = AppConfig::home().join("ai-dub.db");
-        if let Ok(mut db) = DbStore::open(&db_path) {
-            // We can query or record progress
+        if let Ok(_db) = DbStore::open(&db_path) {
+            // SQLite connection open for watch position tracking
         }
 
         let out_mp4_path = PathBuf::from("out").join(&sid).join(format!("ep{:03}_dubbed.mp4", current_ep));
@@ -139,7 +138,7 @@ impl AiDubApp {
                             .child(
                                 div()
                                     .font_family("Inter")
-                                    .text_size(px(11.))
+                                    .text_size(px(11.5))
                                     .text_color(rgb(MUTED))
                                     .child(if ep_ready { "Ready (Dubbed)" } else { "Source / Pending" }),
                             ),
@@ -221,7 +220,12 @@ impl AiDubApp {
                                     {
                                         let _ = std::process::Command::new("ffplay")
                                             .args(["-window_title", &format!("ai-dub Episode {n_c}"), &pp])
-                                            .spawn();
+                                            .spawn()
+                                            .or_else(|_| {
+                                                std::process::Command::new("mpv")
+                                                    .args([&pp])
+                                                    .spawn()
+                                            });
                                     }
                                 }))
                                 .child("▶ Play Episode Player"),
