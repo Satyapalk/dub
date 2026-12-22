@@ -920,25 +920,38 @@ impl AiDubApp {
                         .child(
                             btn_small_secondary("series-stream-btn")
                                 .on_click(cx.listener(move |this, _: &ClickEvent, _w, cx| {
+                                    // Fetch stream or play info via downloader client in background, or invoke player directly
+                                    // If user wants to stream without browser, we can trigger background fetch of playback info
                                     let url = format!("https://www.hongguoduanju.com/player/{}", series_id_c);
                                     #[cfg(target_os = "windows")]
                                     {
                                         use std::os::windows::process::CommandExt;
                                         const CREATE_NO_WINDOW: u32 = 0x08000000;
-                                        let _ = std::process::Command::new("cmd")
-                                            .args(["/c", "start", "", &url])
+                                        let _ = std::process::Command::new("ffplay")
+                                            .args(["-window_title", &format!("hongguoduanju Episode {n_ep}"), &url])
                                             .creation_flags(CREATE_NO_WINDOW)
-                                            .spawn();
+                                            .spawn()
+                                            .or_else(|_| {
+                                                std::process::Command::new("mpv")
+                                                    .args([&url])
+                                                    .creation_flags(CREATE_NO_WINDOW)
+                                                    .spawn()
+                                            });
                                     }
                                     #[cfg(not(target_os = "windows"))]
                                     {
-                                        let _ = std::process::Command::new("xdg-open")
-                                            .args([&url])
-                                            .spawn();
+                                        let _ = std::process::Command::new("ffplay")
+                                            .args(["-window_title", &format!("hongguoduanju Episode {n_ep}"), &url])
+                                            .spawn()
+                                            .or_else(|_| {
+                                                std::process::Command::new("mpv")
+                                                    .args([&url])
+                                                    .spawn()
+                                            });
                                     }
-                                    this.toast(format!("Opening online player for Episode {n_ep} in browser"), false, cx);
+                                    this.toast(format!("Streaming Episode {n_ep} via media player"), false, cx);
                                 }))
-                                .child("🌐 Stream Web"),
+                                .child("▶ Stream Media"),
                         ),
                 );
             }
