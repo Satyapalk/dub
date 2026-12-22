@@ -345,6 +345,7 @@ impl AiDubApp {
                         .child("ai-dub"),
                 ),
         );
+        bar = bar.child(div().flex_1());
         bar = bar.child(
             div()
                 .flex()
