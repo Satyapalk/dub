@@ -43,13 +43,28 @@ impl AiDubApp {
             // SQLite connection open for watch position tracking
         }
 
-        let out_mp4_path = std::env::current_dir().unwrap_or_else(|_| PathBuf::from(".")).join("out").join(&sid).join(format!("ep{:03}_dubbed.mp4", current_ep));
+        let out_mp4_path = PathBuf::from("out").join(&sid).join(format!("ep{:03}_dubbed.mp4", current_ep));
         let has_dubbed = out_mp4_path.exists();
         let play_path = out_mp4_path.to_string_lossy().to_string();
 
         let source_video_path = AppConfig::home().join("library").join(&sid).join(format!("ep{:03}.mp4", current_ep));
         let has_source = source_video_path.exists();
-        let effective_play_path = if has_dubbed { play_path.clone() } else if has_source { source_video_path.to_string_lossy().to_string() } else { play_path.clone() };
+
+        // Check current dir out relative or absolute
+        let abs_out_mp4 = std::env::current_dir().unwrap_or_else(|_| PathBuf::from(".")).join("out").join(&sid).join(format!("ep{:03}_dubbed.mp4", current_ep));
+        let abs_src_video = AppConfig::home().join("library").join(&sid).join(format!("ep{:03}.mp4", current_ep));
+
+        let effective_play_path = if out_mp4_path.exists() {
+            out_mp4_path.to_string_lossy().to_string()
+        } else if abs_out_mp4.exists() {
+            abs_out_mp4.to_string_lossy().to_string()
+        } else if source_video_path.exists() {
+            source_video_path.to_string_lossy().to_string()
+        } else if abs_src_video.exists() {
+            abs_src_video.to_string_lossy().to_string()
+        } else {
+            play_path
+        };
 
         let mut right_sidebar = div()
             .w(px(320.))
