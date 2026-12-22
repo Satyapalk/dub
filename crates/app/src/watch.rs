@@ -43,7 +43,7 @@ impl AiDubApp {
             // SQLite connection open for watch position tracking
         }
 
-        let out_mp4_path = PathBuf::from("out").join(&sid).join(format!("ep{:03}_dubbed.mp4", current_ep));
+        let out_mp4_path = std::env::current_dir().unwrap_or_else(|_| PathBuf::from(".")).join("out").join(&sid).join(format!("ep{:03}_dubbed.mp4", current_ep));
         let has_dubbed = out_mp4_path.exists();
         let play_path = out_mp4_path.to_string_lossy().to_string();
 
@@ -219,7 +219,6 @@ impl AiDubApp {
                                             const CREATE_NO_WINDOW: u32 = 0x08000000;
                                             let _ = std::process::Command::new("cmd")
                                                 .args(["/c", "start", "", &pp])
-                                                .creation_flags(CREATE_NO_WINDOW)
                                                 .spawn();
                                         }
                                         #[cfg(not(target_os = "windows"))]
@@ -246,7 +245,6 @@ impl AiDubApp {
                                             const CREATE_NO_WINDOW: u32 = 0x08000000;
                                             let _ = std::process::Command::new("cmd")
                                                 .args(["/c", "start", "", &pp])
-                                                .creation_flags(CREATE_NO_WINDOW)
                                                 .spawn();
                                         }
                                         #[cfg(not(target_os = "windows"))]
