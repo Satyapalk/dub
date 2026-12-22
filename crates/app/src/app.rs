@@ -96,7 +96,7 @@ impl AiDubApp {
         let settings = SettingsState::new(&cfg, cx);
 
         let start = if ai_dub_pipeline::doctor::needs_setup(&cfg) {
-            Screen::Setup
+            Screen::Dashboard
         } else {
             Screen::Dashboard
         };
