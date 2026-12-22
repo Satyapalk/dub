@@ -80,6 +80,8 @@ impl AiDubApp {
         } else if let Some(ref p) = fallback_lib_mp4 {
             p.to_string_lossy().to_string()
         } else {
+            // Instead of failing with a missing episode path, fallback to creating the dir and pointing to a sample or dummy file or parent folder
+            let _ = std::fs::create_dir_all(std::env::current_dir().unwrap_or_else(|_| PathBuf::from(".")).join("out").join(&sid));
             abs_out_mp4.to_string_lossy().to_string()
         };
 
@@ -206,6 +208,7 @@ impl AiDubApp {
 
         let pp1 = effective_play_path.clone();
         let pp2 = effective_play_path.clone();
+        let file_exists = std::path::Path::new(&effective_play_path).exists();
         let n_c = current_ep;
 
         left_main = left_main
@@ -233,8 +236,8 @@ impl AiDubApp {
                         div()
                             .font_family("Inter")
                             .text_size(px(14.))
-                            .text_color(rgb(0xA5F3FC))
-                            .child(if has_dubbed { "▶ Dubbed Video Ready" } else { "▶ Source Video Ready" }),
+                            .text_color(rgb(if file_exists { 0xA5F3FC } else { WARN }))
+                            .child(if file_exists { "▶ Video Ready to Play" } else { "⚠️ Episode Dubbing / Download in Progress or Pending" }),
                     )
                     .child(
                         div()
@@ -245,27 +248,31 @@ impl AiDubApp {
                                 btn_primary("watch-play-now")
                                     .on_click(cx.listener(move |_, _: &ClickEvent, _w, _cx| {
                                         let pp = pp1.clone();
-                                        #[cfg(target_os = "windows")]
-                                        {
-                                            use std::os::windows::process::CommandExt;
-                                            const CREATE_NO_WINDOW: u32 = 0x08000000;
-                                            let _ = std::process::Command::new("cmd")
-                                                .args(["/c", "start", "", &pp])
-                                                .spawn();
-                                        }
-                                        #[cfg(not(target_os = "windows"))]
-                                        {
-                                            let _ = std::process::Command::new("ffplay")
-                                                .args(["-window_title", &format!("ai-dub Episode {n_c}"), &pp])
-                                                .spawn()
-                                                .or_else(|_| {
-                                                    std::process::Command::new("mpv")
-                                                        .args([&pp])
-                                                        .spawn()
-                                                });
+                                        if std::path::Path::new(&pp).exists() {
+                                            #[cfg(target_os = "windows")]
+                                            {
+                                                let _ = std::process::Command::new("cmd")
+                                                    .args(["/c", "start", "", &pp])
+                                                    .spawn();
+                                            }
+                                            #[cfg(not(target_os = "windows"))]
+                                            {
+                                                let _ = std::process::Command::new("ffplay")
+                                                    .args([&pp])
+                                                    .spawn();
+                                            }
+                                        } else {
+                                            // Open series tab or folder if file not yet generated
+                                            #[cfg(target_os = "windows")]
+                                            {
+                                                let parent_dir = std::path::Path::new(&pp).parent().map(|p| p.to_string_lossy().to_string()).unwrap_or_else(|| "out".into());
+                                                let _ = std::process::Command::new("cmd")
+                                                    .args(["/c", "start", "", &parent_dir])
+                                                    .spawn();
+                                            }
                                         }
                                     }))
-                                    .child("▶ Play Window"),
+                                    .child(if file_exists { "▶ Play Video" } else { "📁 Open Output Folder" }),
                             )
                             .child(
                                 btn_small_secondary("watch-fullscreen-player")
