@@ -418,6 +418,11 @@ impl AppConfig {
                 return PathBuf::from(env);
             }
         }
+        if let Ok(exe) = std::env::current_exe() {
+            if let Some(dir) = exe.parent() {
+                return dir.join("runtime");
+            }
+        }
         if cfg!(windows) {
             if let Ok(local) = std::env::var("LOCALAPPDATA") {
                 if !local.trim().is_empty() {
