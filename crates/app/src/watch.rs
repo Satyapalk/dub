@@ -260,14 +260,19 @@ impl AiDubApp {
                                                     .spawn();
                                             }
                                         } else {
-                                            #[cfg(target_os = "windows")]
-                                            {
-                                                let p_dir = p_obj.parent().map(|p| p.to_string_lossy().to_string()).unwrap_or_else(|| "out".into());
-                                                let _ = std::fs::create_dir_all(&p_dir);
-                                                let _ = std::process::Command::new("cmd")
-                                                    .args(["/c", "start", "", &p_dir])
-                                                    .spawn();
-                                            }
+                                            // Trigger downloader / pipeline to download/dub the episode in background
+                                            let s_id = sid_clone.clone();
+                                            let ep_n = current_ep_num;
+                                            std::thread::spawn(move || {
+                                                let client = ai_dub_downloader::client::DownloaderClient::new();
+                                                let rt = tokio::runtime::Runtime::new();
+                                                if let Ok(runtime) = rt {
+                                                    let _ = runtime.block_on(async {
+                                                        // Attempt download or series sync
+                                                        let _ = client.ensure_series_downloaded(&s_id).await;
+                                                    });
+                                                }
+                                            });
                                         }
                                     }))
                                     .child(if file_exists_clone { "▶ Play Episode" } else { "⬇ Download Episode" }),
