@@ -44,17 +44,15 @@ impl AiDubApp {
         }
 
         let out_mp4_path = PathBuf::from("out").join(&sid).join(format!("ep{:03}_dubbed.mp4", current_ep));
-        let has_dubbed = out_mp4_path.exists();
-        let play_path = out_mp4_path.to_string_lossy().to_string();
+        let _has_dubbed = out_mp4_path.exists();
+        let _play_path = out_mp4_path.to_string_lossy().to_string();
 
         let source_video_path = AppConfig::home().join("library").join(&sid).join(format!("ep{:03}.mp4", current_ep));
-        let has_source = source_video_path.exists();
+        let _has_source = source_video_path.exists();
 
-        // Check current dir out relative or absolute
         let abs_out_mp4 = std::env::current_dir().unwrap_or_else(|_| PathBuf::from(".")).join("out").join(&sid).join(format!("ep{:03}_dubbed.mp4", current_ep));
         let abs_src_video = AppConfig::home().join("library").join(&sid).join(format!("ep{:03}.mp4", current_ep));
 
-        // Fallback to checking any .mp4 file in out/<sid>/ or library/<sid>/ if exact episode not found
         let fallback_mp4 = if let Ok(entries) = std::fs::read_dir(std::env::current_dir().unwrap_or_else(|_| PathBuf::from(".")).join("out").join(&sid)) {
             entries.filter_map(|e| e.ok()).map(|e| e.path()).find(|p| p.extension().map_or(false, |ext| ext.eq_ignore_ascii_case("mp4")))
         } else {
@@ -67,7 +65,23 @@ impl AiDubApp {
             None
         };
 
-        let effective_play_path = PathBuf::from("out").join(&sid).join(format!("ep{:03}_dubbed.mp4", current_ep)).to_string_lossy().to_string();
+        let effective_play_path = if out_mp4_path.exists() {
+            out_mp4_path.to_string_lossy().to_string()
+        } else if abs_out_mp4.exists() {
+            abs_out_mp4.to_string_lossy().to_string()
+        } else if let Some(ref p) = fallback_mp4 {
+            p.to_string_lossy().to_string()
+        } else if source_video_path.exists() {
+            source_video_path.to_string_lossy().to_string()
+        } else if abs_src_video.exists() {
+            abs_src_video.to_string_lossy().to_string()
+        } else if let Some(ref p) = fallback_lib_mp4 {
+            p.to_string_lossy().to_string()
+        } else {
+            PathBuf::from("out").join(&sid).join(format!("ep{:03}_dubbed.mp4", current_ep)).to_string_lossy().to_string()
+        };
+
+        let file_exists = std::path::Path::new(&effective_play_path).exists();
 
         let mut right_sidebar = div()
             .w(px(320.))
@@ -192,11 +206,6 @@ impl AiDubApp {
 
         let pp1 = effective_play_path.clone();
         let pp2 = effective_play_path.clone();
-        let file_exists = std::path::Path::new(&effective_play_path).exists();
-        let n_c = current_ep;
-
-        let sid_clone = sid.clone();
-        let current_ep_num = current_ep;
         let file_exists_clone = file_exists;
 
         left_main = left_main
@@ -251,13 +260,12 @@ impl AiDubApp {
                                                     .spawn();
                                             }
                                         } else {
-                                            // Open series tab or run download pipeline via series action or start script
-                                            #[cfg(target_os = \"windows\")]
+                                            #[cfg(target_os = "windows")]
                                             {
-                                                let p_dir = p_obj.parent().map(|p| p.to_string_lossy().to_string()).unwrap_or_else(|| \"out\".into());
+                                                let p_dir = p_obj.parent().map(|p| p.to_string_lossy().to_string()).unwrap_or_else(|| "out".into());
                                                 let _ = std::fs::create_dir_all(&p_dir);
-                                                let _ = std::process::Command::new(\"cmd\")
-                                                    .args([\"/c\", \"start\", \"\", &p_dir])
+                                                let _ = std::process::Command::new("cmd")
+                                                    .args(["/c", "start", "", &p_dir])
                                                     .spawn();
                                             }
                                         }
@@ -270,8 +278,6 @@ impl AiDubApp {
                                         let pp = pp2.clone();
                                         #[cfg(target_os = "windows")]
                                         {
-                                            use std::os::windows::process::CommandExt;
-                                            const CREATE_NO_WINDOW: u32 = 0x08000000;
                                             let _ = std::process::Command::new("cmd")
                                                 .args(["/c", "start", "", &pp])
                                                 .spawn();
