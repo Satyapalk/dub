@@ -1,0 +1,22 @@
+[package]
+name = "ai-dub-app"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "ai-dub-desktop"
+path = "src/main.rs"
+
+[dependencies]
+ai-dub-core = { path = "../core" }
+ai-dub-downloader = { path = "../downloader" }
+ai-dub-pipeline = { path = "../pipeline" }
+ai-dub-audio = { path = "../audio" }
+gpui = "0.3.0"
+gpui_platform = "0.3.0"
+tokio.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true
+reqwest.workspace = true
+chrono.workspace = true

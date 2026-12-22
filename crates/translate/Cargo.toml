@@ -1,0 +1,19 @@
+[package]
+name = "ai-dub-translate"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+name = "ai_dub_translate"
+path = "src/lib.rs"
+
+[dependencies]
+ai-dub-core = { path = "../core" }
+ai-dub-diarize = { path = "../diarize" }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+anyhow.workspace = true
+tokio.workspace = true
+reqwest.workspace = true
+chrono.workspace = true

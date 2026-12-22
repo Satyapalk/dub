@@ -1,0 +1,24 @@
+[package]
+name = "ai-dub-pipeline"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+name = "ai_dub_pipeline"
+path = "src/lib.rs"
+
+[dependencies]
+ai-dub-core = { path = "../core" }
+ai-dub-downloader = { path = "../downloader" }
+ai-dub-audio = { path = "../audio" }
+ai-dub-asr = { path = "../asr" }
+ai-dub-diarize = { path = "../diarize" }
+ai-dub-translate = { path = "../translate" }
+ai-dub-tts = { path = "../tts" }
+ai-dub-subs = { path = "../subs" }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+anyhow.workspace = true
+tokio.workspace = true
+chrono.workspace = true

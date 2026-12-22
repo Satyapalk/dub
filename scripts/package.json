@@ -1,0 +1,9 @@
+{
+  "name": "ai-dub-scripts",
+  "private": true,
+  "type": "module",
+  "description": "Helper CLIs for ai-dub (Hongguo metadata/playback via openhongguo, ASR, diarization, TTS).",
+  "dependencies": {
+    "openhongguo": "^0.4.1"
+  }
+}

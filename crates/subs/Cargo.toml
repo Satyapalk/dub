@@ -1,0 +1,16 @@
+[package]
+name = "ai-dub-subs"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+name = "ai_dub_subs"
+path = "src/lib.rs"
+
+[dependencies]
+ai-dub-core = { path = "../core" }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+anyhow.workspace = true
+chrono.workspace = true

@@ -1,0 +1,8 @@
+# Python helpers for ai-dub.  Install once (Python 3.10+); GPU users need a CUDA build of torch.
+faster-whisper>=1.2
+funasr>=1.4
+edge-tts>=7.0
+voxcpm>=2.0
+numpy
+# VoxCPM2 is loaded from a local directory (default D:/voxcpm/pretrained_models/VoxCPM2).
+# Node helper (scripts/hongguo.mjs): run `npm install` in scripts/ (installs openhongguo).

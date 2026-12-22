@@ -1,0 +1,20 @@
+[package]
+name = "ai-dub-tts"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+name = "ai_dub_tts"
+path = "src/lib.rs"
+
+[dependencies]
+ai-dub-core = { path = "../core" }
+ai-dub-audio = { path = "../audio" }
+ai-dub-diarize = { path = "../diarize" }
+ai-dub-translate = { path = "../translate" }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+anyhow.workspace = true
+tokio.workspace = true
+chrono.workspace = true

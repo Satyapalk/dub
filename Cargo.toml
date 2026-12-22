@@ -1,0 +1,44 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/core",
+    "crates/downloader",
+    "crates/subs",
+    "crates/audio",
+    "crates/asr",
+    "crates/diarize",
+    "crates/translate",
+    "crates/tts",
+    "crates/pipeline",
+    "crates/cli",
+    "crates/app",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+authors = ["ai-dub"]
+
+[workspace.dependencies]
+anyhow = "1"
+thiserror = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "process", "fs", "io-util", "sync", "time", "signal"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "stream", "rustls-tls"] }
+futures-util = "0.3"
+chrono = { version = "0.4", features = ["serde"] }
+
+# gpui-macros 0.3.0 uses `str::trim_prefix`, which is still unstable on the pinned
+# Rust toolchain. The vendored copy only replaces that one call with `strip_prefix`.
+[patch.crates-io]
+gpui = { path = "vendor/gpui" }
+gpui-macros = { path = "vendor/gpui-macros" }
+
+[profile.dev]
+opt-level = 1
+debug = 1
+
+[profile.dev.package."*"]
+opt-level = 2
