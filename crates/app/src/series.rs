@@ -345,6 +345,19 @@ impl AiDubApp {
         cx.notify();
     }
 
+    pub fn select_all_episodes(&mut self, _: &ClickEvent, _: &mut Window, cx: &mut Context<Self>) {
+        let Some(bundle) = &self.series.bundle else {
+            return;
+        };
+        self.series.selected.clear();
+        for ep in &bundle.episodes {
+            if ep.public_access {
+                self.series.selected.insert(ep.number);
+            }
+        }
+        cx.notify();
+    }
+
     pub fn start_from_series(&mut self, _: &ClickEvent, _: &mut Window, cx: &mut Context<Self>) {
         if matches!(self.run.phase, RunPhase::Running | RunPhase::Paused { .. }) {
             let text = "A run is already in progress. Finish or cancel it on the Run screen first.".to_string();
@@ -725,20 +738,20 @@ impl AiDubApp {
                 ))
                 .child(div().flex_1())
                 .child(
-                    btn_small_secondary("series-sel-public")
+                    btn_small_primary("series-sel-all")
                         .on_click(cx.listener(|this, _: &ClickEvent, _w, cx| {
                             if let Some(b) = &this.series.bundle {
-                                let public: BTreeSet<u32> = b
+                                let all: BTreeSet<u32> = b
                                     .episodes
                                     .iter()
                                     .filter(|e| e.public_access)
                                     .map(|e| e.number)
                                     .collect();
-                                this.series.selected = public;
+                                this.series.selected = all;
                                 cx.notify();
                             }
                         }))
-                        .child("Select public"),
+                        .child("Select all"),
                 )
                 .child(
                     btn_small_secondary("series-sel-none")

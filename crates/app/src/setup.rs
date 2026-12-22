@@ -71,6 +71,7 @@ pub struct SetupState {
     pub running: bool,
     pub progress: f32,
     pub message: String,
+    pub log_lines: Vec<String>,
     pub result: Option<SetupResult>,
     pub error: Option<String>,
     pub verify_running: bool,
@@ -93,6 +94,7 @@ impl SetupState {
             running: false,
             progress: 0.0,
             message: String::new(),
+            log_lines: Vec::new(),
             result: None,
             error: None,
             verify_running: false,
@@ -236,6 +238,8 @@ impl AiDubApp {
         self.setup.running = true;
         self.setup.progress = 0.0;
         self.setup.message = "Starting installer…".into();
+        self.setup.log_lines.clear();
+        self.setup.log_lines.push("Starting installer process...".into());
         self.setup.result = None;
         cx.notify();
 
@@ -276,7 +280,11 @@ impl AiDubApp {
             SetupMsg::Progress(p, m) => {
                 self.setup.progress = p.clamp(0.0, 1.0);
                 if !m.is_empty() {
-                    self.setup.message = m;
+                    self.setup.message = m.clone();
+                    self.setup.log_lines.push(m);
+                    if self.setup.log_lines.len() > 100 {
+                        self.setup.log_lines.remove(0);
+                    }
                 }
             }
             SetupMsg::Done(Ok(Some(value))) => {
@@ -505,6 +513,28 @@ impl AiDubApp {
 
         if running {
             let pct = (self.setup.progress * 100.0).round() as i32;
+            let mut log_box = div()
+                .flex()
+                .flex_col()
+                .gap_1()
+                .max_h(px(160.))
+                .p_3()
+                .rounded_md()
+                .bg(rgb(BG_DEEP))
+                .border_1()
+                .border_color(rgb(BORDER));
+            
+            let recent_logs: Vec<String> = self.setup.log_lines.iter().rev().take(12).cloned().collect();
+            for line in recent_logs.into_iter().rev() {
+                log_box = log_box.child(
+                    div()
+                        .font_family("JetBrains Mono")
+                        .text_size(px(10.5))
+                        .text_color(rgb(MUTED))
+                        .child(line),
+                );
+            }
+
             body = body.child(
                 card()
                     .p_5()
@@ -527,20 +557,13 @@ impl AiDubApp {
                             .child(mono(format!("{pct:>3}%"), 12., PRIMARY)),
                     )
                     .child(progress_bar(self.setup.progress, PRIMARY))
-                    .child(
-                        div()
-                            .font_family("JetBrains Mono")
-                            .text_size(px(11.5))
-                            .text_color(rgb(BODY))
-                            .child(self.setup.message.clone())
-                            .line_clamp(2),
-                    )
+                    .child(log_box)
                     .child(
                         div()
                             .font_family("Inter")
                             .text_size(px(11.5))
                             .text_color(rgb(MUTED))
-                            .child("The first run downloads several GB (PyTorch and model weights). Keep this window open; you can watch the log lines change above."),
+                            .child("PyTorch (CUDA 12.6 wheels) is ~2.5 GB and takes time to download from PyPI over HTTPS. Keep this window open."),
                     ),
             );
         }
