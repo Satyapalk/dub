@@ -299,7 +299,12 @@ impl AppConfig {
     }
 
     pub fn library_dir() -> PathBuf {
-        Self::home().join("library")
+        let cfg = Self::load();
+        if !cfg.install_dir.trim().is_empty() {
+            PathBuf::from(&cfg.install_dir).join("library")
+        } else {
+            Self::home().join("library")
+        }
     }
 
     /// Directory holding per-series state (`<library>/<series_id>`).
