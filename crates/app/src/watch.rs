@@ -260,14 +260,21 @@ impl AiDubApp {
                                                     .spawn();
                                             }
                                         } else {
-                                            // Trigger async download of episode via ai_dub_downloader::download_episode
-                                            let s_id = sid_clone.clone();
-                                            let ep_n = current_ep_num;
+                                            let s_id = sid.clone();
+                                            let ep_num = current_ep;
+                                            let bundle_clone = bundle_opt.clone();
                                             std::thread::spawn(move || {
                                                 let rt = tokio::runtime::Runtime::new();
                                                 if let Ok(runtime) = rt {
-                                                    let _ = runtime.block_on(async {
-                                                        let _ = ai_dub_downloader::download_episode(&s_id, ep_n).await;
+                                                    runtime.block_on(async {
+                                                        let cfg = AppConfig::load();
+                                                        let paths = ai_dub_core::paths::SeriesPaths::new(&cfg, &s_id);
+                                                        if let Some(ref bundle) = bundle_clone {
+                                                            if let Some(ep_meta) = bundle.episodes.iter().find(|e| e.number == ep_num) {
+                                                                let tools = ai_dub_core::tools::Tools::detect();
+                                                                let _ = ai_dub_downloader::download_episode(&cfg, &paths, ep_meta, &tools, |_p, _m| {}).await;
+                                                            }
+                                                        }
                                                     });
                                                 }
                                             });
