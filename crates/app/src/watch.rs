@@ -232,17 +232,30 @@ impl AiDubApp {
                                 btn_primary("watch-play-now")
                                     .on_click(cx.listener(move |_, _: &ClickEvent, _w, _cx| {
                                         let pp = pp1.clone();
-                                        #[cfg(target_os = "windows")]
-                                        {
-                                            let _ = std::process::Command::new("cmd")
-                                                .args(["/c", "start", "", &pp])
-                                                .spawn();
-                                        }
-                                        #[cfg(not(target_os = "windows"))]
-                                        {
-                                            let _ = std::process::Command::new("ffplay")
-                                                .args([&pp])
-                                                .spawn();
+                                        let p_obj = std::path::Path::new(&pp);
+                                        if p_obj.exists() {
+                                            #[cfg(target_os = "windows")]
+                                            {
+                                                let _ = std::process::Command::new("cmd")
+                                                    .args(["/c", "start", "", &pp])
+                                                    .spawn();
+                                            }
+                                            #[cfg(not(target_os = "windows"))]
+                                            {
+                                                let _ = std::process::Command::new("ffplay")
+                                                    .args([&pp])
+                                                    .spawn();
+                                            }
+                                        } else {
+                                            // If file does not exist, navigate to Run / Series screen to download/dub
+                                            #[cfg(target_os = "windows")]
+                                            {
+                                                let parent_dir = p_obj.parent().map(|p| p.to_string_lossy().to_string()).unwrap_or_else(|| "out".into());
+                                                let _ = std::fs::create_dir_all(&parent_dir);
+                                                let _ = std::process::Command::new("cmd")
+                                                    .args(["/c", "start", "", &parent_dir])
+                                                    .spawn();
+                                            }
                                         }
                                     }))
                                     .child("▶ Play Episode"),
