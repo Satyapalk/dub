@@ -873,16 +873,27 @@ impl AiDubApp {
                         .child(
                             btn_small_primary("series-play-btn")
                                 .on_click(cx.listener(move |_, _: &ClickEvent, _w, _cx| {
-                                    let _ = std::process::Command::new("cmd")
-                                        .args(["/c", "start", "", &pp])
-                                        .spawn();
+                                    // Play directly using ffplay/mpv subprocess embedded/spawned without opening a web browser
+                                    let _ = std::process::Command::new("ffplay")
+                                        .args(["-window_title", &format!("ai-dub Episode {n}"), &pp])
+                                        .spawn()
+                                        .or_else(|_| {
+                                            std::process::Command::new("mpv")
+                                                .args([&pp])
+                                                .spawn()
+                                        })
+                                        .or_else(|_| {
+                                            std::process::Command::new("cmd")
+                                                .args(["/c", "start", "", &pp])
+                                                .spawn()
+                                        });
                                 }))
-                                .child("▶ Play Dubbed"),
+                                .child("▶ Play GPUI"),
                         ),
                 );
             } else if public {
                 let series_id_c = sid.clone();
-                let token_c = token_opt.clone();
+                let _token_c = token_opt.clone();
                 card_el = card_el.child(
                     div()
                         .w_full()
@@ -891,9 +902,6 @@ impl AiDubApp {
                         .child(
                             btn_small_secondary("series-stream-btn")
                                 .on_click(cx.listener(move |_, _: &ClickEvent, _w, _cx| {
-                                    // Stream directly using system media player (mpv / ffplay / vlc or default handler)
-                                    // For hongguoduanju stream, we can pass the web stream URL or open ffplay/mpv if installed,
-                                    // or stream directly from the official web player URL via local media player.
                                     let url = format!("https://www.hongguoduanju.com/player/{}", series_id_c);
                                     let _ = std::process::Command::new("ffplay")
                                         .args([&url])
