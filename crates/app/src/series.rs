@@ -891,13 +891,25 @@ impl AiDubApp {
                         .child(
                             btn_small_secondary("series-stream-btn")
                                 .on_click(cx.listener(move |_, _: &ClickEvent, _w, _cx| {
-                                    // Open hongguoduanju.com player page or fallback stream directly in browser/player
+                                    // Stream directly using system media player (mpv / ffplay / vlc or default handler)
+                                    // For hongguoduanju stream, we can pass the web stream URL or open ffplay/mpv if installed,
+                                    // or stream directly from the official web player URL via local media player.
                                     let url = format!("https://www.hongguoduanju.com/player/{}", series_id_c);
-                                    let _ = std::process::Command::new("cmd")
-                                        .args(["/c", "start", "", &url])
-                                        .spawn();
+                                    let _ = std::process::Command::new("ffplay")
+                                        .args([&url])
+                                        .spawn()
+                                        .or_else(|_| {
+                                            std::process::Command::new("mpv")
+                                                .args([&url])
+                                                .spawn()
+                                        })
+                                        .or_else(|_| {
+                                            std::process::Command::new("cmd")
+                                                .args(["/c", "start", "", &url])
+                                                .spawn()
+                                        });
                                 }))
-                                .child("🌐 Stream Web"),
+                                .child("▶ Stream Episode"),
                         ),
                 );
             }
