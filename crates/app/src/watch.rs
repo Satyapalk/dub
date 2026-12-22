@@ -83,6 +83,7 @@ impl AiDubApp {
         );
 
         let mut ep_list = div()
+            .id("watch-ep-scroll")
             .flex_1()
             .overflow_y_scroll()
             .p_3()
