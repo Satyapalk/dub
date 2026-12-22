@@ -6,6 +6,8 @@ edition.workspace = true
 [[bin]]
 name = "ai-dub-desktop"
 path = "src/main.rs"
+required-features = []
+
 
 [dependencies]
 ai-dub-core = { path = "../core" }
