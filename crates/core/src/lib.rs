@@ -2,6 +2,7 @@
 //! used by every other `ai-dub` crate.
 
 pub mod config;
+pub mod db;
 pub mod events;
 pub mod helper;
 pub mod model;
