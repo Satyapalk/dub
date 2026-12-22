@@ -274,8 +274,8 @@ impl AiDubApp {
 
     fn render_top_bar(&mut self, cx: &mut Context<Self>) -> Div {
         let nav = [
-            ("Setup", "nav-setup", Screen::Setup),
             ("Browse", "nav-browse", Screen::Dashboard),
+            ("Setup", "nav-setup", Screen::Setup),
             ("Series", "nav-series", Screen::Series),
             ("Run", "nav-run", Screen::Run),
             ("Settings", "nav-settings", Screen::Settings),
