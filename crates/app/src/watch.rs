@@ -268,10 +268,10 @@ impl AiDubApp {
                                                 if let Ok(runtime) = rt {
                                                     runtime.block_on(async {
                                                         let cfg = AppConfig::load();
-                                                        let paths = ai_dub_core::paths::SeriesPaths::new(&cfg, &s_id);
+                                                        let paths = ai_dub_core::paths::SeriesPaths::new(&s_id);
                                                         if let Some(ref bundle) = bundle_clone {
                                                             if let Some(ep_meta) = bundle.episodes.iter().find(|e| e.number == ep_num) {
-                                                                let tools = ai_dub_core::tools::Tools::detect();
+                                                                let tools = ai_dub_core::tools::Tools::default();
                                                                 let _ = ai_dub_downloader::download_episode(&cfg, &paths, ep_meta, &tools, |_p, _m| {}).await;
                                                             }
                                                         }
