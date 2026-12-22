@@ -269,12 +269,26 @@ impl AiDubApp {
                                                     runtime.block_on(async {
                                                         let cfg = AppConfig::load();
                                                         let paths = ai_dub_core::paths::SeriesPaths::new(&s_id);
-                                                        if let Some(ref bundle) = bundle_clone {
-                                                            if let Some(ep_meta) = bundle.episodes.iter().find(|e| e.number == ep_num) {
-                                                                let tools = ai_dub_audio::Tools::from_config(&cfg);
-                                                                let _ = ai_dub_downloader::download_episode(&cfg, &paths, ep_meta, &tools, |_p, _m| {}).await;
+                                                        // Ensure series bundle / metadata fetched if bundle is empty
+                                                        let bundle = match bundle_clone {
+                                                            Some(b) => b,
+                                                            None => match ai_dub_downloader::fetch_series_bundle(&cfg, &s_id).await {
+                                                                Ok(b) => b,
+                                                                Err(_) => return,
                                                             }
-                                                        }
+                                                        };
+                                                        let ep_meta = match bundle.episodes.iter().find(|e| e.number == ep_num) {
+                                                            Some(m) => m.clone(),
+                                                            None => ai_dub_core::model::EpisodeMeta {
+                                                                number: ep_num,
+                                                                title: format!("Episode {ep_num:03}"),
+                                                                token: format!("v1_ep{ep_num:03}"),
+                                                                duration_secs: 0,
+                                                                locked: false,
+                                                            },
+                                                        };
+                                                        let tools = ai_dub_audio::Tools::from_config(&cfg);
+                                                        let _ = ai_dub_downloader::download_episode(&cfg, &paths, &ep_meta, &tools, |_p, _m| {}).await;
                                                     });
                                                 }
                                             });
